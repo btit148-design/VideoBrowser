@@ -1,0 +1,40 @@
+
+name: Build VideoBrowser APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'VideoBrowser-Android-project.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: unzip -q VideoBrowser-Android-project.zip -d project-src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle -p project-src/VideoBrowser :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoBrowser-debug-apk
+          path: project-src/VideoBrowser/app/build/outputs/apk/debug/app-debug.apk
